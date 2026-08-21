@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAP Precision Match Report — Nagaraju</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0" />
+<style>
+
+  /* ============ TOKENS ============ */
+  :root{
+    --bg:#f4f6f9;
+    --surface:#ffffff;
+    --border:#e4e8ef;
+    --border-strong:#d3dae4;
+
+    --text-1:#141a24;
+    --text-2:#42495a;
+    --text-3:#727c8f;
+    --text-4:#9aa4b5;
+
+    --blue-700:#1d4ed8;
+    --blue-600:#2457d9;
+    --blue-500:#3b6bea;
+    --blue-100:#dde6fb;
+    --blue-50:#eff3fd;
+
+    --green-700:#166a3f;
+    --green-600:#1c8a51;
+    --green-100:#d9f0e2;
+    --green-50:#f0f9f3;
+
+    --amber-700:#8a5a06;
+    --amber-600:#b0770d;
+    --amber-100:#fbe8bf;
+    --amber-50:#fdf5e6;
+
+    --red-700:#a3271e;
+    --red-600:#c33327;
+    --red-100:#f8dad7;
+    --red-50:#fdf1f0;
+
+    --purple-700:#6d28d9;
+    --purple-600:#7c3aed;
+    --purple-100:#ece4fc;
+    --purple-50:#f5f1fe;
+
+    --radius-sm:6px;
+    --radius-md:10px;
+    --radius-lg:14px;
+
+    --shadow-card: 0 1px 2px rgba(20,26,36,0.04), 0 1px 0 rgba(20,26,36,0.02);
+    --shadow-modal: 0 20px 50px rgba(20,26,36,0.22);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background:var(--bg);
+    color:var(--text-2);
+    -webkit-font-smoothing:antialiased;
+    font-size:14px;
+    line-height:1.5;
+  }
+  .msi{
+    font-family:'Material Symbols Outlined';
+    font-weight:normal; font-style:normal;
+    font-size:18px;
+    display:inline-block;
+    line-height:1;
+    vertical-align:middle;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{margin:0; color:var(--text-1); font-weight:700;}
+  p{margin:0;}
+  button{font-family:inherit; cursor:pointer;}
+  a{color:inherit; text-decoration:none;}
+  ::selection{background:var(--blue-100);}
+
+  ::-webkit-scrollbar{width:8px; height:8px;}
+  ::-webkit-scrollbar-thumb{background:#c7cedb; border-radius:8px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+
+  /* ============ PAGE SHELL ============ */
+  .page{min-height:100vh; display:flex; flex-direction:column;}
+
+  /* ---- top header ---- */
+  .top-header{
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+    padding:14px 28px;
+    position:sticky; top:0; z-index:50;
+  }
+  .back-link{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:13px; font-weight:600; color:var(--text-3);
+    margin-bottom:12px; background:none; border:none; padding:0;
+  }
+  .back-link:hover{color:var(--text-1);}
+  .back-link .msi{font-size:18px;}
+
+  .candidate-row{
+    display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;
+  }
+  .candidate-id{display:flex; align-items:center; gap:12px;}
+
+  .header-actions{display:flex; gap:8px; position:relative; flex:none;}
+  .btn{
+    display:inline-flex; align-items:center; gap:6px;
+    padding:8px 14px; border-radius:var(--radius-sm);
+    font-size:13px; font-weight:600;
+    border:1px solid var(--border-strong);
+    background:var(--surface); color:var(--text-2);
+    transition:background .12s ease, border-color .12s ease;
+  }
+  .btn:hover{background:#f7f9fc; border-color:#c4cbd8;}
+  .btn-primary{background:var(--blue-600); border-color:var(--blue-600); color:#fff;}
+  .btn-primary:hover{background:var(--blue-700); border-color:var(--blue-700);}
+  .btn .msi{font-size:16px;}
+
+  .dropdown-menu{
+    position:absolute; top:calc(100% + 6px); right:0;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius-md); box-shadow:var(--shadow-modal);
+    min-width:190px; padding:6px; z-index:60;
+    display:none; flex-direction:column;
+  }
+  .dropdown-menu.open{display:flex;}
+  .dropdown-item{
+    padding:8px 10px; border-radius:var(--radius-sm);
+    font-size:13px; color:var(--text-2); display:flex; align-items:center; gap:8px;
+    background:none; border:none; text-align:left; width:100%;
+  }
+  .dropdown-item:hover{background:var(--blue-50); color:var(--blue-700);}
+  .dropdown-item .msi{font-size:17px; color:var(--text-3);}
+  .dropdown-item:hover .msi{color:var(--blue-600);}
+
+  .avatar{
+    width:42px; height:42px; border-radius:50%;
+    background:linear-gradient(155deg,var(--blue-600),var(--blue-700));
+    color:#fff; display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:15px; letter-spacing:.2px; flex:none;
+  }
+  .candidate-meta-name{
+    font-size:16px; font-weight:700; color:var(--text-1);
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  }
+  .role-divider{color:var(--border-strong); font-weight:400;}
+  .role-text{font-size:12.5px; font-weight:600; color:var(--text-3);}
+  .candidate-meta-line{
+    font-size:12.5px; color:var(--text-3);
+    display:flex; align-items:center; gap:8px; margin-top:3px; flex-wrap:wrap;
+  }
+  .dot{width:3px; height:3px; border-radius:50%; background:var(--text-4); flex:none;}
+  .badge{
+    display:inline-flex; align-items:center; gap:4px;
+    padding:2px 8px; border-radius:100px;
+    font-size:11.5px; font-weight:600;
+  }
+  .badge-available{background:var(--green-50); color:var(--green-700); border:1px solid var(--green-100);}
+  .badge-available::before{content:''; width:6px; height:6px; border-radius:50%; background:var(--green-600);}
+
+  .jd-row{
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+    margin-top:14px; padding-top:14px; border-top:1px solid var(--border);
+  }
+  .jd-target{font-size:12.5px; color:var(--text-3);}
+  .jd-target strong{color:var(--text-1); font-weight:700;}
+
+  .view-toggle{
+    display:inline-flex; background:var(--bg); border:1px solid var(--border-strong);
+    border-radius:100px; padding:3px; gap:2px; flex:none;
+  }
+  .view-toggle button{
+    display:inline-flex; align-items:center; gap:6px;
+    padding:7px 14px; border-radius:100px; border:none; background:none;
+    font-size:12.5px; font-weight:700; color:var(--text-3);
+    transition:background .12s ease, color .12s ease;
+  }
+  .view-toggle button .msi{font-size:16px;}
+  .view-toggle button.active{background:var(--surface); color:var(--blue-700); box-shadow:var(--shadow-card);}
+
+  .req-toggle{
+    display:inline-flex; background:var(--bg); border:1px solid var(--border-strong);
+    border-radius:100px; padding:2px; gap:2px; flex:none;
+  }
+  .req-toggle button{
+    padding:5px 12px; border-radius:100px; border:none; background:none;
+    font-size:11.5px; font-weight:700; color:var(--text-3);
+    transition:background .12s ease, color .12s ease;
+  }
+  .req-toggle button.active{background:var(--surface); color:var(--blue-700); box-shadow:var(--shadow-card);}
+
+  /* ---- body layout ---- */
+  .body-layout{
+    display:flex; align-items:flex-start;
+    max-width:1280px; margin:0 auto; width:100%;
+    padding:24px 28px 80px; gap:24px; flex:1;
+  }
+
+  /* ---- sidebar ---- */
+  .sidebar{
+    width:236px; flex:none; position:sticky; top:150px;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius-lg); padding:10px; box-shadow:var(--shadow-card);
+    max-height:calc(100vh - 170px); overflow-y:auto;
+  }
+  .sidebar-group-title{
+    font-size:11px; font-weight:700; text-transform:uppercase;
+    letter-spacing:.06em; color:var(--text-4);
+    padding:14px 12px 6px;
+  }
+  .sidebar-group-title:first-child{padding-top:8px;}
+  .sidebar-item{
+    display:flex; align-items:center; gap:10px;
+    padding:9px 12px; border-radius:var(--radius-sm);
+    font-size:13.5px; font-weight:600; color:var(--text-2);
+    width:100%; background:none; border:none; text-align:left;
+    margin-bottom:2px;
+  }
+  .sidebar-item .status-dot{width:7px; height:7px; border-radius:50%; flex:none; background:var(--border-strong);}
+  .sidebar-item .status-dot.s-strong,.sidebar-item .status-dot.s-excellent,.sidebar-item .status-dot.s-defined,.sidebar-item .status-dot.s-met{background:var(--green-600);}
+  .sidebar-item .status-dot.s-partial{background:var(--amber-600);}
+  .sidebar-item .status-dot.s-missing,.sidebar-item .status-dot.s-notmet{background:var(--red-600);}
+  .sidebar-item:hover{background:#f6f8fb; color:var(--text-1);}
+  .sidebar-item.active{background:var(--blue-50); color:var(--blue-700);}
+  .sidebar-divider{height:1px; background:var(--border); margin:8px 4px;}
+
+  /* ---- main content ---- */
+  .content{flex:1; min-width:0; display:flex; flex-direction:column; gap:28px;}
+  .report-section{scroll-margin-top:172px;}
+
+  .section-card{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius-lg); box-shadow:var(--shadow-card); overflow:hidden;
+  }
+  .section-card-head{
+    padding:18px 24px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+  }
+  .section-card-head h2{font-size:16px;}
+  .section-title-wrap{display:flex; align-items:center;}
+  .section-card-head-icon{
+    width:32px; height:32px; border-radius:8px;
+    background:var(--blue-50); color:var(--blue-700);
+    display:flex; align-items:center; justify-content:center; margin-right:10px; flex:none;
+  }
+  .section-card-body{padding:22px 24px 26px;}
+  .section-meta{display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--text-3); font-weight:600;}
+  .section-meta .msi{font-size:15px; color:var(--text-4);}
+
+  /* status chip */
+  .status-chip{
+    display:inline-flex; align-items:center; gap:6px;
+    padding:5px 11px; border-radius:100px; font-size:12px; font-weight:700;
+    border:1px solid; cursor:default;
+  }
+  .status-chip .msi{font-size:14px;}
+  .status-strong{background:var(--green-50); color:var(--green-700); border-color:var(--green-100);}
+  .status-excellent{background:var(--green-50); color:var(--green-700); border-color:var(--green-100);}
+  .status-defined{background:var(--green-50); color:var(--green-700); border-color:var(--green-100);}
+  .status-met{background:var(--green-50); color:var(--green-700); border-color:var(--green-100);}
+  .status-partial{background:var(--amber-50); color:var(--amber-700); border-color:var(--amber-100);}
+  .status-missing{background:var(--red-50); color:var(--red-700); border-color:var(--red-100);}
+  .status-notmet{background:var(--red-50); color:var(--red-700); border-color:var(--red-100);}
+
+  /* ============ OVERVIEW: SCORE CARD ============ */
+  .score-card{
+    border:1px solid var(--border); border-radius:var(--radius-md);
+    padding:22px 24px; background:linear-gradient(180deg, #fbfcfe 0%, #ffffff 55%);
+  }
+  .score-top{display:flex; align-items:flex-start; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-bottom:14px;}
+  .score-block{display:flex; align-items:baseline; gap:12px;}
+  .score-num{font-size:40px; font-weight:800; color:var(--text-1); letter-spacing:-0.02em;}
+  .score-label{font-size:12px; color:var(--text-3); font-weight:700; text-transform:uppercase; letter-spacing:.04em;}
+  .score-eyebrow{font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--blue-700); margin-bottom:4px; display:flex; align-items:center; gap:6px;}
+  .score-eyebrow .msi{font-size:15px;}
+
+  .score-text{font-size:13.5px; color:var(--text-2); margin-bottom:16px; max-width:820px;}
+
+  .score-counts{
+    display:flex; gap:28px; flex-wrap:wrap;
+    border-top:1px solid var(--border); padding-top:14px;
+  }
+  .count-block{display:flex; flex-direction:column; gap:2px;}
+  .count-value{font-size:19px; font-weight:800; color:var(--text-1);}
+  .count-label{font-size:11.5px; font-weight:700; color:var(--text-3); text-transform:uppercase; letter-spacing:.03em;}
+
+  /* ============ MUST-HAVE TABLE ============ */
+  table{width:100%; border-collapse:collapse;}
+  .req-table thead th{
+    text-align:left; font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.03em;
+    color:var(--text-3); padding:0 12px 10px; border-bottom:1px solid var(--border);
+  }
+  .req-table td{
+    padding:13px 12px; font-size:13px; color:var(--text-2); border-bottom:1px solid var(--border);
+    vertical-align:middle;
+  }
+  .req-table tr:last-child td{border-bottom:none;}
+  .req-table td.req-name{font-weight:600; color:var(--text-1);}
+  .evid-btn{
+    display:inline-flex; align-items:center; gap:5px;
+    background:none; border:none; padding:4px 0;
+    font-size:12.5px; font-weight:700; color:var(--blue-700);
+  }
+  .evid-btn:hover{color:var(--blue-600); text-decoration:underline;}
+  .evid-btn .msi{font-size:16px;}
+  .table-footnote{font-size:11.5px; color:var(--text-4); margin-top:10px; font-weight:500;}
+
+  /* ============ TWO COL: STRENGTHS / GAPS ============ */
+  .twocol{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .info-card{border:1px solid var(--border); border-radius:var(--radius-md); padding:16px 18px; background:var(--surface);}
+  .info-card-head{display:flex; align-items:center; gap:8px; margin-bottom:10px;}
+  .info-card-head .msi{font-size:18px;}
+  .info-card.strengths .info-card-head{color:var(--green-700);}
+  .info-card.strengths .msi{color:var(--green-600);}
+  .info-card.gaps .info-card-head{color:var(--amber-700);}
+  .info-card.gaps .msi{color:var(--amber-600);}
+  .info-card-head h4{font-size:12.5px; text-transform:uppercase; letter-spacing:.04em; font-weight:700; color:inherit;}
+  .tag-row{display:flex; flex-wrap:wrap; gap:7px;}
+  .tag{padding:6px 11px; border-radius:100px; font-size:12px; font-weight:600; border:1px solid; cursor:default;}
+  .tag.tag-pos{background:var(--green-50); color:var(--green-700); border-color:var(--green-100);}
+  .tag.tag-warn{background:var(--amber-50); color:var(--amber-700); border-color:var(--amber-100);}
+
+  .gap-list{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:9px;}
+  .gap-list li{
+    font-size:13px; color:var(--text-2); line-height:1.5;
+    padding-left:16px; position:relative;
+  }
+  .gap-list li::before{
+    content:''; position:absolute; left:0; top:7px;
+    width:5px; height:5px; border-radius:50%; background:var(--amber-600);
+  }
+  .gap-list li strong{color:var(--text-1); font-weight:700;}
+
+  .strength-list{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:9px;}
+  .strength-list li{
+    font-size:13px; color:var(--text-2); line-height:1.5;
+    padding-left:16px; position:relative;
+  }
+  .strength-list li::before{
+    content:''; position:absolute; left:0; top:7px;
+    width:5px; height:5px; border-radius:50%; background:var(--green-600);
+  }
+  .strength-list li strong{color:var(--text-1); font-weight:700;}
+
+  .gap-jump{
+    display:inline-flex; align-items:center; gap:3px; margin-left:6px;
+    background:none; border:none; font-size:12px; font-weight:700; color:var(--blue-700);
+    vertical-align:middle;
+  }
+  .gap-jump .msi{font-size:14px;}
+  .gap-jump:hover{color:var(--blue-600); text-decoration:underline;}
+
+  /* ============ QUICK CATEGORY SCAN (accordion) ============ */
+  .accordion{border:1px solid var(--border); border-radius:var(--radius-md); overflow:hidden;}
+  .accordion-head{
+    width:100%; display:flex; align-items:center; justify-content:space-between;
+    padding:14px 18px; background:var(--surface); border:none;
+    font-size:13.5px; font-weight:700; color:var(--text-1); cursor:pointer;
+  }
+  .accordion-head:hover{background:#f8fafc;}
+  .accordion-head-left{display:flex; align-items:center; gap:8px;}
+  .accordion-head-left .msi{font-size:18px; color:var(--text-3);}
+  .accordion .chev{transition:transform .18s ease; color:var(--text-3);}
+  .accordion.open .chev{transform:rotate(180deg);}
+  .accordion-body{max-height:0; overflow:hidden; transition:max-height .22s ease;}
+  .accordion.open .accordion-body{max-height:900px;}
+  .accordion-body-inner{padding:6px 10px 10px;}
+
+  /* (scan-row styles removed — Quick Category Scan replaced by Needs Attention strip) */
+
+  /* ============ CATEGORY DETAIL SCREENS ============ */
+  .cat-header-row{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;}
+  .cat-score-line{font-size:12.5px; color:var(--text-3); font-weight:600; display:flex; align-items:center; gap:8px; margin-top:4px;}
+  .cat-score-line .msi{font-size:15px; color:var(--text-4);}
+
+  .subcat-table thead th{
+    text-align:left; font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.03em;
+    color:var(--text-3); padding:0 12px 10px; border-bottom:1px solid var(--border);
+  }
+  .subcat-table td{padding:13px 12px; font-size:13px; color:var(--text-2); border-bottom:1px solid var(--border); vertical-align:middle;}
+  .subcat-table tr:last-child td{border-bottom:none;}
+  .subcat-table td.sc-name{font-weight:600; color:var(--text-1);}
+  .level-pill{
+    display:inline-flex; padding:4px 9px; border-radius:100px; font-size:11.5px; font-weight:700;
+    background:var(--blue-50); color:var(--blue-700); border:1px solid var(--blue-100);
+  }
+  .level-pill.na{background:var(--bg); color:var(--text-4); border-color:var(--border);}
+
+  .proj-mini-list{
+    display:flex; flex-direction:column; gap:0;
+    background:#f7f9ff;
+    border:1px solid var(--blue-100);
+    border-radius:var(--radius-md);
+    padding:4px 16px;
+  }
+  .proj-mini-row{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:12px 4px; border-bottom:1px solid var(--blue-100); font-size:13px; color:var(--text-2);
+  }
+  .proj-mini-row:last-child{border-bottom:none;}
+  .proj-mini-name{font-weight:600; color:var(--text-1);}
+  /* (view-all-link removed — Integration's contributing-projects list is now complete without pagination) */
+
+  /* ============ PROJECT VIEW ============ */
+  .proj-table thead th{
+    text-align:left; font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.03em;
+    color:var(--text-3); padding:14px 16px; border-bottom:1px solid var(--border);
+  }
+  .proj-table td{padding:16px; font-size:13px; color:var(--text-2); border-bottom:1px solid var(--border); vertical-align:top;}
+  .proj-row{cursor:pointer;}
+  .proj-row:hover{background:#f8fafc;}
+  .proj-row td.pj-name{font-weight:700; color:var(--text-1);}
+  .pj-client{color:var(--text-2);}
+  .cat-chip-row{display:flex; flex-wrap:wrap; gap:5px;}
+  .cat-chip{
+    padding:3px 9px; border-radius:100px; font-size:11px; font-weight:600;
+    background:var(--purple-50); color:var(--purple-700); border:1px solid var(--purple-100);
+  }
+  .pj-expand-cell{width:32px; text-align:center;}
+  .pj-expand-cell .msi{transition:transform .18s ease; color:var(--text-3);}
+  .proj-row.expanded .pj-expand-cell .msi{transform:rotate(180deg);}
+  .pj-detail-row td{padding:0; border-bottom:1px solid var(--border);}
+  .pj-detail-row.hidden{display:none;}
+  .pj-detail-inner{
+    margin:10px 20px 18px 20px; padding:18px 20px;
+    background:var(--blue-50);
+    border:1px solid var(--blue-100);
+    border-radius:var(--radius-md);
+  }
+  .pj-detail-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:14px;}
+  .pj-detail-label{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--text-3); margin-bottom:4px;}
+  .pj-detail-value{font-size:13px; color:var(--text-1); font-weight:600;}
+  .pj-excerpt{
+    font-size:13px; color:var(--text-2); font-style:italic; line-height:1.6;
+    border-left:3px solid var(--blue-200,var(--blue-100)); padding:10px 14px; background:var(--surface);
+    border-radius:0 8px 8px 0; margin-bottom:12px;
+  }
+  .pj-full-evid-btn{
+    display:inline-flex; align-items:center; gap:6px; background:none; border:none;
+    font-size:12.5px; font-weight:700; color:var(--blue-700); padding:0;
+  }
+  .pj-full-evid-btn .msi{font-size:16px;}
+  .pj-full-evid-btn:hover{color:var(--blue-600); text-decoration:underline;}
+
+  /* ============ MODAL ============ */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(20,26,36,0.45);
+    display:none; align-items:center; justify-content:center; z-index:100; padding:20px;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal{
+    background:var(--surface); border-radius:var(--radius-lg); box-shadow:var(--shadow-modal);
+    width:100%; max-width:560px; max-height:84vh; overflow-y:auto;
+  }
+  .modal-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 22px; border-bottom:1px solid var(--border);
+    position:sticky; top:0; background:var(--surface); z-index:2;
+  }
+  .modal-eyebrow{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--blue-700); margin-bottom:3px;}
+  .modal-head h3{font-size:16px;}
+  .modal-close{
+    width:30px; height:30px; border-radius:8px; border:none; background:none;
+    display:flex; align-items:center; justify-content:center; color:var(--text-3); flex:none;
+  }
+  .modal-close:hover{background:var(--bg); color:var(--text-1);}
+  .modal-body{padding:18px 22px 22px;}
+
+  .modal-proj-tabs{display:flex; gap:6px; margin-bottom:18px; flex-wrap:wrap;}
+  .modal-proj-tab{
+    padding:7px 13px; border-radius:100px; font-size:12.5px; font-weight:700;
+    border:1px solid var(--border-strong); background:var(--surface); color:var(--text-2);
+  }
+  .modal-proj-tab.active{background:var(--blue-600); border-color:var(--blue-600); color:#fff;}
+  .modal-proj-tab:hover:not(.active){background:#f6f8fb;}
+
+  .modal-meta-line{font-size:12.5px; color:var(--text-3); font-weight:600; margin-bottom:16px;}
+  .modal-meta-line strong{color:var(--text-1);}
+
+  .modal-section-label{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--text-3); margin-bottom:8px; margin-top:16px;}
+  .modal-section-label:first-of-type{margin-top:0;}
+  .modal-excerpt{
+    font-size:13.5px; color:var(--text-2); font-style:italic; line-height:1.65;
+    border-left:3px solid var(--blue-100); padding:12px 16px; background:var(--blue-50);
+    border-radius:0 8px 8px 0;
+  }
+  .match-trace{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-2); flex-wrap:wrap;}
+  .match-trace .msi{font-size:16px; color:var(--text-4);}
+  .match-trace strong{color:var(--text-1);}
+
+  .modal-foot{padding:14px 22px; border-top:1px solid var(--border); display:flex; justify-content:flex-end;}
+  .btn{
+    display:inline-flex; align-items:center; gap:6px; padding:9px 16px; border-radius:var(--radius-sm);
+    font-size:13px; font-weight:600; border:1px solid var(--border-strong);
+    background:var(--surface); color:var(--text-2);
+  }
+  .btn:hover{background:#f7f9fc;}
+
+  /* scroll + highlight (from Strengths/Gaps "View" links) */
+  .row-highlight-pos{ animation: rowFlashGreen 2.4s ease; }
+  @keyframes rowFlashGreen{
+    0%{ background:var(--green-100); }
+    65%{ background:var(--green-50); }
+    100%{ background:transparent; }
+  }
+  .row-highlight-neg{ animation: rowFlashRed 2.4s ease; }
+  @keyframes rowFlashRed{
+    0%{ background:var(--red-100); }
+    65%{ background:var(--red-50); }
+    100%{ background:transparent; }
+  }
+  .section-highlight-pos{ animation: cardFlashGreen 2.4s ease; }
+  @keyframes cardFlashGreen{
+    0%{ box-shadow:0 0 0 3px var(--green-600), var(--shadow-card); }
+    70%{ box-shadow:0 0 0 3px var(--green-600), var(--shadow-card); }
+    100%{ box-shadow:var(--shadow-card); }
+  }
+  .section-highlight-neg{ animation: cardFlashRed 2.4s ease; }
+  @keyframes cardFlashRed{
+    0%{ box-shadow:0 0 0 3px var(--red-600), var(--shadow-card); }
+    70%{ box-shadow:0 0 0 3px var(--red-600), var(--shadow-card); }
+    100%{ box-shadow:var(--shadow-card); }
+  }
+
+  /* toast */
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--text-1); color:#fff; padding:11px 18px; border-radius:var(--radius-md);
+    font-size:13px; font-weight:600; box-shadow:var(--shadow-modal);
+    opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease;
+    z-index:200; display:flex; align-items:center; gap:8px;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  .toast .msi{font-size:17px; color:#8ecbff;}
+
+  /* responsive */
+  @media (max-width:900px){
+    .body-layout{flex-direction:column; padding:16px 16px 60px;}
+    .sidebar{width:100%; position:static; max-height:none; display:flex; flex-wrap:wrap; overflow:visible;}
+    .sidebar-group-title{width:100%;}
+    .twocol{grid-template-columns:1fr;}
+    .pj-detail-grid{grid-template-columns:1fr;}
+    .top-header{padding:14px 16px;}
+    .candidate-row{flex-direction:column; align-items:flex-start;}
+  }
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important;} }
+
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ============ TOP HEADER ============ -->
+  <header class="top-header">
+    <button class="back-link"><span class="msi">arrow_back</span>Back</button>
+
+    <div class="candidate-row">
+      <div class="candidate-id">
+        <div class="avatar">NR</div>
+        <div>
+          <div class="candidate-meta-name">
+            Nagaraju R.
+            <span class="role-divider">|</span>
+            <span class="role-text">Senior SAP Integration Consultant</span>
+          </div>
+          <div class="candidate-meta-line">
+            <span>14.17 yrs experience</span>
+            <span class="dot"></span>
+            <span>6 projects</span>
+            <span class="dot"></span>
+            <span class="badge badge-available">Available</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div style="position:relative;">
+          <button class="btn" id="shareBtn"><span class="msi">ios_share</span>Share<span class="msi" style="font-size:15px;">expand_more</span></button>
+          <div class="dropdown-menu" id="shareMenu">
+            <button class="dropdown-item" onclick="showToast('Link copied to clipboard','link')"><span class="msi">link</span>Copy link</button>
+            <button class="dropdown-item" onclick="showToast('Report shared via email','mail')"><span class="msi">mail</span>Email report</button>
+          </div>
+        </div>
+        <div style="position:relative;">
+          <button class="btn btn-primary" id="downloadBtn"><span class="msi">download</span>Download<span class="msi" style="font-size:15px;">expand_more</span></button>
+          <div class="dropdown-menu" id="downloadMenu">
+            <button class="dropdown-item" onclick="showToast('Downloading PDF report','picture_as_pdf')"><span class="msi">picture_as_pdf</span>Download as PDF</button>
+            <button class="dropdown-item" onclick="showToast('Downloading CSV summary','table_chart')"><span class="msi">table_chart</span>Download as CSV</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="jd-row">
+      <div class="jd-target">JD MATCHED AGAINST: <strong>SAP CPI / SAP HR Integrations Consultant</strong></div>
+      <div class="view-toggle" id="viewToggle">
+        <button class="active" data-view="category"><span class="msi">category</span>Category View</button>
+        <button data-view="project"><span class="msi">work_outline</span>Project View</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ BODY LAYOUT ============ -->
+  <div class="body-layout">
+
+    <!-- ================= CATEGORY VIEW ================= -->
+    <div id="categoryViewWrap" style="display:flex; gap:24px; width:100%;">
+
+      <!-- ---- sidebar ---- -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-group-title">Overview</div>
+        <button class="sidebar-item active" data-target="section-overview">
+          <span class="msi" style="font-size:17px;">dashboard</span>Overview
+        </button>
+
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-group-title">Core Technical Fit</div>
+        <button class="sidebar-item" data-target="cat-modules"><span class="status-dot s-strong"></span>Modules Experience</button>
+        <button class="sidebar-item" data-target="cat-business"><span class="status-dot s-strong"></span>Business Processes</button>
+        <button class="sidebar-item" data-target="cat-system"><span class="status-dot s-strong"></span>System Experience</button>
+        <button class="sidebar-item" data-target="cat-integration"><span class="status-dot s-excellent"></span>Integration Experience</button>
+        <button class="sidebar-item" data-target="cat-wricef"><span class="status-dot s-strong"></span>WRICEF</button>
+        <button class="sidebar-item" data-target="cat-tools"><span class="status-dot s-defined"></span>Tools and Technologies</button>
+
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-group-title">Delivery Fit</div>
+        <button class="sidebar-item" data-target="cat-phases"><span class="status-dot s-strong"></span>Project Phases</button>
+        <button class="sidebar-item" data-target="cat-deployment"><span class="status-dot s-partial"></span>Deployment Experience</button>
+
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-group-title">Specialized</div>
+        <button class="sidebar-item" data-target="cat-security"><span class="status-dot s-missing"></span>Security &amp; Compliance</button>
+        <button class="sidebar-item" data-target="cat-analytics"><span class="status-dot s-partial"></span>Analytics &amp; Data</button>
+        <button class="sidebar-item" data-target="cat-certification"><span class="status-dot s-missing"></span>Certifications</button>
+
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-group-title">Other</div>
+        <button class="sidebar-item" data-target="cat-others"><span class="status-dot s-notmet"></span>Others</button>
+      </aside>
+
+      <!-- ---- main content (populated in later steps) ---- -->
+      <div class="content" id="mainContent">
+
+        <!-- ============ OVERVIEW ============ -->
+        <section class="report-section" id="section-overview">
+          <div class="section-card">
+            <div class="section-card-body" style="padding-top:24px;">
+
+              <div class="score-card">
+                <div class="score-eyebrow"><span class="msi">verified</span>Overall Precision Match Score</div>
+                <div class="score-top">
+                  <div class="score-block">
+                    <span class="score-num">68%</span>
+                    <span class="status-chip status-partial" style="font-size:13px; padding:6px 13px;"><span class="msi">rule</span>Partial Match</span>
+                  </div>
+                </div>
+                <p class="score-text">Nagaraju is a highly experienced SAP CPI/PI/PO consultant (14+ years) who strongly meets the technical system requirements. However, the JD explicitly seeks a support-oriented specialist who bridges technical and business teams — his profile is heavily focused on complex technical development, making role-type mismatch the primary driver of this score.</p>
+
+                <div class="score-counts">
+                  <div class="count-block">
+                    <span class="count-value">4 / 6</span>
+                    <span class="count-label">Must-Have Requirements Met</span>
+                  </div>
+                  <div class="count-block">
+                    <span class="count-value">14 / 22</span>
+                    <span class="count-label">Overall Requirements Met</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="height:22px;"></div>
+
+              <div class="accordion open" id="reqAccordion">
+                <div class="accordion-head" onclick="toggleAccordion('reqAccordion')">
+                  <span class="accordion-head-left"><span class="msi">fact_check</span><span id="reqHeaderLabel">Must-Have Requirements</span></span>
+                  <span style="display:flex; align-items:center; gap:14px;">
+                    <div class="req-toggle" id="reqToggle" onclick="event.stopPropagation();">
+                      <button class="active" data-tier="must-have" onclick="filterReqTable('must-have')">Must Have</button>
+                      <button data-tier="all" onclick="filterReqTable('all')">All</button>
+                    </div>
+                    <span class="msi chev">expand_more</span>
+                  </span>
+                </div>
+                <div class="accordion-body">
+                  <div class="accordion-body-inner" style="padding:14px 4px 4px;">
+                    <table class="req-table">
+                      <thead><tr><th>Requirement</th><th>Match Score</th><th>Evidence</th></tr></thead>
+                      <tbody>
+                        <tr data-tier="must-have" id="req-row-cpi">
+                          <td class="req-name">SAP CPI (On Premise)</td>
+                          <td><span class="status-chip status-strong"><span class="msi">check_circle</span>Strong</span></td>
+                          <td><button class="evid-btn" onclick="openEvidence('cpi-onprem')"><span class="msi">visibility</span>View</button></td>
+                        </tr>
+                        <tr data-tier="must-have" id="req-row-integration">
+                          <td class="req-name">Key Integration Experience</td>
+                          <td><span class="status-chip status-excellent"><span class="msi">stars</span>Excellent</span></td>
+                          <td><button class="evid-btn" onclick="openEvidence('integration-key')"><span class="msi">visibility</span>View</button></td>
+                        </tr>
+                        <tr data-tier="must-have" id="req-row-badi">
+                          <td class="req-name">SAP BADI Implementation</td>
+                          <td><span class="status-chip status-missing"><span class="msi">cancel</span>Missing</span></td>
+                          <td><button class="evid-btn" onclick="openEvidence('badi')"><span class="msi">visibility</span>View</button></td>
+                        </tr>
+                        <tr data-tier="must-have" id="req-row-abap">
+                          <td class="req-name">ABAP HR Debugging</td>
+                          <td><span class="status-chip status-partial"><span class="msi">adjust</span>Partial</span></td>
+                          <td><button class="evid-btn" onclick="openEvidence('abap-hr')"><span class="msi">visibility</span>View</button></td>
+                        </tr>
+                        <tr data-tier="must-have" id="req-row-rolefit">
+                          <td class="req-name">Not Development-Focused</td>
+                          <td><span class="status-chip status-notmet"><span class="msi">block</span>Not Met</span></td>
+                          <td><button class="evid-btn" onclick="openEvidence('role-fit')"><span class="msi">visibility</span>View</button></td>
+                        </tr>
+                        <tr data-tier="must-have" id="req-row-english">
+                          <td class="req-name">English Proficiency</td>
+                          <td><span class="status-chip status-met"><span class="msi">check_circle</span>Met</span></td>
+                          <td><button class="evid-btn" onclick="openEvidence('english')"><span class="msi">visibility</span>View</button></td>
+                        </tr>
+                        <tr data-tier="nice-to-have" style="display:none;">
+                          <td class="req-name">SAP Certifications</td>
+                          <td><span class="status-chip status-missing"><span class="msi">cancel</span>Missing</span></td>
+                          <td><button class="evid-btn" onclick="openEvidence('certifications')"><span class="msi">visibility</span>View</button></td>
+                        </tr>
+                        <tr data-tier="nice-to-have" style="display:none;">
+                          <td class="req-name">SAP BTP Exposure</td>
+                          <td><span class="status-chip status-partial"><span class="msi">adjust</span>Partial</span></td>
+                          <td><button class="evid-btn" onclick="openEvidence('btp-exposure')"><span class="msi">visibility</span>View</button></td>
+                        </tr>
+                        <tr data-tier="nice-to-have" style="display:none;">
+                          <td class="req-name">Client-Facing Communication</td>
+                          <td><span class="status-chip status-met"><span class="msi">check_circle</span>Met</span></td>
+                          <td><button class="evid-btn" onclick="openEvidence('stakeholder-comm')"><span class="msi">visibility</span>View</button></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    <div class="table-footnote" id="reqFootnote">Showing MUST HAVE requirements only · switch to "All" to see NICE TO HAVE items too.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="height:22px;"></div>
+
+              <div class="twocol">
+                <div class="info-card strengths">
+                  <div class="info-card-head"><span class="msi">thumb_up</span><h4>Strengths</h4></div>
+                  <ul class="strength-list">
+                    <li><strong>14+ yrs CPI / PI/PO</strong> — core technical depth across all 6 projects <button class="gap-jump" onclick="scrollToRow('req-row-cpi','pos')">View <span class="msi">arrow_forward</span></button></li>
+                    <li><strong>SF EC ↔ ERP replication</strong> — hands-on SuccessFactors-to-ERP integration <button class="gap-jump" onclick="jumpTo('cat-integration','pos')">View <span class="msi">arrow_forward</span></button></li>
+                    <li><strong>IDoc / SFTP / REST / OData / API</strong> — full breadth of integration protocols <button class="gap-jump" onclick="jumpTo('cat-integration','pos')">View <span class="msi">arrow_forward</span></button></li>
+                    <li><strong>S/4HANA + ECC environments</strong> — landscape coverage, cloud and on-prem <button class="gap-jump" onclick="jumpTo('cat-system','pos')">View <span class="msi">arrow_forward</span></button></li>
+                  </ul>
+                </div>
+                <div class="info-card gaps">
+                  <div class="info-card-head"><span class="msi">warning</span><h4>Gaps &amp; Mismatches</h4></div>
+                  <ul class="gap-list">
+                    <li><strong>SAP BADI implementation</strong> — not evidenced <button class="gap-jump" onclick="scrollToRow('req-row-badi','neg')">View <span class="msi">arrow_forward</span></button></li>
+                    <li><strong>ABAP HR debugging</strong> — partial evidence only <button class="gap-jump" onclick="scrollToRow('req-row-abap','neg')">View <span class="msi">arrow_forward</span></button></li>
+                    <li><strong>Role-fit mismatch</strong> — profile skews technical-build; JD wants support-mode <button class="gap-jump" onclick="scrollToRow('req-row-rolefit','neg')">View <span class="msi">arrow_forward</span></button></li>
+                    <li><strong>Deployment experience</strong> — limited evidence of onsite-offshore / engagement-model fit <button class="gap-jump" onclick="jumpTo('cat-deployment','neg')">View <span class="msi">arrow_forward</span></button></li>
+                  </ul>
+                </div>
+              </div>
+
+              <div style="height:22px;"></div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CATEGORY: MODULES EXPERIENCE ============ -->
+        <section class="report-section" id="cat-modules">
+          <div class="section-card">
+            <div class="section-card-head">
+              <div class="section-title-wrap">
+                <span class="section-card-head-icon"><span class="msi">apps</span></span>
+                <div>
+                  <h2>Modules Experience</h2>
+                  <div class="cat-score-line"><span class="msi">schedule</span>9 yrs experience</div>
+                </div>
+              </div>
+              <span class="status-chip status-strong" style="font-size:13px; padding:6px 13px;"><span class="msi">check_circle</span>Strong · 82%</span>
+            </div>
+            <div class="section-card-body">
+              <p style="font-size:13px; color:var(--text-2); margin-bottom:18px;">Functional exposure to SuccessFactors Employee Central and core HCM modules, evidenced primarily through integration-adjacent configuration rather than deep module ownership.</p>
+              <table class="subcat-table">
+                <thead><tr><th>Sub-Category</th><th>JD Req</th><th>Resume</th><th>Yrs</th><th>Evidence</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="sc-name">SuccessFactors Employee Central</td>
+                    <td><span class="level-pill">Advanced</span></td>
+                    <td><span class="level-pill">Advanced</span></td>
+                    <td>6</td>
+                    <td><button class="evid-btn" onclick="openEvidence('sf-ec')"><span class="msi">visibility</span>View</button></td>
+                  </tr>
+                  <tr>
+                    <td class="sc-name">SAP HCM Core</td>
+                    <td><span class="level-pill">Intermediate</span></td>
+                    <td><span class="level-pill">Intermediate</span></td>
+                    <td>4</td>
+                    <td><button class="evid-btn" onclick="openEvidence('hcm-core')"><span class="msi">visibility</span>View</button></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div style="height:18px;"></div>
+              <div class="table-label" style="margin-bottom:6px;">Contributing Projects</div>
+              <div class="proj-mini-list">
+                <div class="proj-mini-row"><span class="proj-mini-name">SuccessFactors EC-ERP Replication Interface</span><span>SANRAL, South Africa · 2.21 yrs</span></div>
+                <div class="proj-mini-row"><span class="proj-mini-name">S/4HANA Integration Rollout - CPI Migration</span><span>GE, USA · 2.96 yrs</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CATEGORY: BUSINESS PROCESSES ============ -->
+        <section class="report-section" id="cat-business">
+          <div class="section-card">
+            <div class="section-card-head">
+              <div class="section-title-wrap">
+                <span class="section-card-head-icon"><span class="msi">account_tree</span></span>
+                <div>
+                  <h2>Business Processes</h2>
+                  <div class="cat-score-line"><span class="msi">schedule</span>7 yrs experience</div>
+                </div>
+              </div>
+              <span class="status-chip status-strong" style="font-size:13px; padding:6px 13px;"><span class="msi">check_circle</span>Strong · 78%</span>
+            </div>
+            <div class="section-card-body">
+              <p style="font-size:13px; color:var(--text-2); margin-bottom:18px;">Process-level fluency in HR data flows (Hire-to-Retire adjacent) and Order-to-Cash, evidenced through interface design rather than direct process ownership.</p>
+              <table class="subcat-table">
+                <thead><tr><th>Sub-Category</th><th>JD Req</th><th>Resume</th><th>Yrs</th><th>Evidence</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="sc-name">Hire-to-Retire (Employee Data Flow)</td>
+                    <td><span class="level-pill">Advanced</span></td>
+                    <td><span class="level-pill">Advanced</span></td>
+                    <td>6</td>
+                    <td><button class="evid-btn" onclick="openEvidence('h2r')"><span class="msi">visibility</span>View</button></td>
+                  </tr>
+                  <tr>
+                    <td class="sc-name">Order-to-Cash</td>
+                    <td><span class="level-pill na">N/A</span></td>
+                    <td><span class="level-pill">Intermediate</span></td>
+                    <td>3</td>
+                    <td><button class="evid-btn" onclick="openEvidence('o2c')"><span class="msi">visibility</span>View</button></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div style="height:18px;"></div>
+              <div class="table-label" style="margin-bottom:6px;">Contributing Projects</div>
+              <div class="proj-mini-list">
+                <div class="proj-mini-row"><span class="proj-mini-name">SuccessFactors EC-ERP Replication Interface</span><span>SANRAL, South Africa · 2.21 yrs</span></div>
+                <div class="proj-mini-row"><span class="proj-mini-name">CPI Implementation - Order to Cash</span><span>BAKHRESA, Tanzania · 2.13 yrs</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CATEGORY: SYSTEM EXPERIENCE ============ -->
+        <section class="report-section" id="cat-system">
+          <div class="section-card">
+            <div class="section-card-head">
+              <div class="section-title-wrap">
+                <span class="section-card-head-icon"><span class="msi">dns</span></span>
+                <div>
+                  <h2>System Experience</h2>
+                  <div class="cat-score-line"><span class="msi">schedule</span>14 yrs experience</div>
+                </div>
+              </div>
+              <span class="status-chip status-strong" style="font-size:13px; padding:6px 13px;"><span class="msi">check_circle</span>Strong · 85%</span>
+            </div>
+            <div class="section-card-body">
+              <p style="font-size:13px; color:var(--text-2); margin-bottom:18px;">Confirmed experience across both ECC and S/4HANA landscapes, spanning on-premise and cloud editions.</p>
+              <table class="subcat-table">
+                <thead><tr><th>Sub-Category</th><th>JD Req</th><th>Resume</th><th>Yrs</th><th>Evidence</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="sc-name">S/4HANA (Public / Private Cloud)</td>
+                    <td><span class="level-pill">Advanced</span></td>
+                    <td><span class="level-pill">Advanced</span></td>
+                    <td>6</td>
+                    <td><button class="evid-btn" onclick="openEvidence('s4-cloud')"><span class="msi">visibility</span>View</button></td>
+                  </tr>
+                  <tr>
+                    <td class="sc-name">ECC</td>
+                    <td><span class="level-pill">Advanced</span></td>
+                    <td><span class="level-pill">Expert</span></td>
+                    <td>14</td>
+                    <td><button class="evid-btn" onclick="openEvidence('ecc')"><span class="msi">visibility</span>View</button></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div style="height:18px;"></div>
+              <div class="table-label" style="margin-bottom:6px;">Contributing Projects</div>
+              <div class="proj-mini-list">
+                <div class="proj-mini-row"><span class="proj-mini-name">S/4HANA Integration Rollout - CPI Migration</span><span>GE, USA · 2.96 yrs</span></div>
+                <div class="proj-mini-row"><span class="proj-mini-name">SAP PI Implementation - Manufacturing Rollout</span><span>Bajaj Auto, India · 3.79 yrs</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CATEGORY: INTEGRATION EXPERIENCE ============ -->
+        <section class="report-section" id="cat-integration">
+          <div class="section-card">
+            <div class="section-card-head">
+              <div class="section-title-wrap">
+                <span class="section-card-head-icon"><span class="msi">sync_alt</span></span>
+                <div>
+                  <h2>Integration Experience</h2>
+                  <div class="cat-score-line"><span class="msi">schedule</span>14 yrs experience</div>
+                </div>
+              </div>
+              <span class="status-chip status-excellent" style="font-size:13px; padding:6px 13px;"><span class="msi">stars</span>Excellent · 95%</span>
+            </div>
+            <div class="section-card-body">
+              <p style="font-size:13px; color:var(--text-2); margin-bottom:18px;">14+ years across CPI, PI/PO, IDoc, API, and SFTP spanning 6 projects. Both cloud and on-premise integration experience confirmed.</p>
+              <table class="subcat-table">
+                <thead><tr><th>Sub-Category</th><th>JD Req</th><th>Resume</th><th>Yrs</th><th>Evidence</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="sc-name">Cloud Integration</td>
+                    <td><span class="level-pill">Expert</span></td>
+                    <td><span class="level-pill">Expert</span></td>
+                    <td>7</td>
+                    <td><button class="evid-btn" onclick="openEvidence('cloud-integration')"><span class="msi">visibility</span>View</button></td>
+                  </tr>
+                  <tr>
+                    <td class="sc-name">SuccessFactors → SAP ERP</td>
+                    <td><span class="level-pill">Expert</span></td>
+                    <td><span class="level-pill">Expert</span></td>
+                    <td>4</td>
+                    <td><button class="evid-btn" onclick="openEvidence('sf-to-erp')"><span class="msi">visibility</span>View</button></td>
+                  </tr>
+                  <tr>
+                    <td class="sc-name">SFTP / CSV Integrations</td>
+                    <td><span class="level-pill">Advanced</span></td>
+                    <td><span class="level-pill">Expert</span></td>
+                    <td>14</td>
+                    <td><button class="evid-btn" onclick="openEvidence('sftp-csv')"><span class="msi">visibility</span>View</button></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div style="height:18px;"></div>
+              <div class="table-label" style="margin-bottom:6px;">Contributing Projects</div>
+              <div class="proj-mini-list">
+                <div class="proj-mini-row"><span class="proj-mini-name">S/4HANA Integration Rollout - CPI Migration</span><span>GE, USA · 2.96 yrs</span></div>
+                <div class="proj-mini-row"><span class="proj-mini-name">SuccessFactors EC-ERP Replication Interface</span><span>SANRAL, South Africa · 2.21 yrs</span></div>
+                <div class="proj-mini-row"><span class="proj-mini-name">SAP PI Interface Development - EDI</span><span>MCBC, USA · 2.54 yrs</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CATEGORY: WRICEF ============ -->
+        <section class="report-section" id="cat-wricef">
+          <div class="section-card">
+            <div class="section-card-head">
+              <div class="section-title-wrap">
+                <span class="section-card-head-icon"><span class="msi">construction</span></span>
+                <div>
+                  <h2>WRICEF</h2>
+                  <div class="cat-score-line"><span class="msi">schedule</span>14 yrs experience</div>
+                </div>
+              </div>
+              <span class="status-chip status-strong" style="font-size:13px; padding:6px 13px;"><span class="msi">check_circle</span>Strong · 80%</span>
+            </div>
+            <div class="section-card-body">
+              <p style="font-size:13px; color:var(--text-2); margin-bottom:18px;">Strong across Interfaces, IDoc, SFTP, and API objects. No evidence found for Enhancements — flagged separately below rather than folded into the category average.</p>
+              <table class="subcat-table">
+                <thead><tr><th>Sub-Category</th><th>JD Req</th><th>Resume</th><th>Yrs</th><th>Evidence</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="sc-name">Interfaces</td>
+                    <td><span class="level-pill">Expert</span></td>
+                    <td><span class="level-pill">Expert</span></td>
+                    <td>14</td>
+                    <td><button class="evid-btn" onclick="openEvidence('interfaces')"><span class="msi">visibility</span>View</button></td>
+                  </tr>
+                  <tr>
+                    <td class="sc-name">IDoc Integration</td>
+                    <td><span class="level-pill">Expert</span></td>
+                    <td><span class="level-pill">Expert</span></td>
+                    <td>14</td>
+                    <td><button class="evid-btn" onclick="openEvidence('idoc')"><span class="msi">visibility</span>View</button></td>
+                  </tr>
+                  <tr>
+                    <td class="sc-name">SFTP / Managed File Transfer</td>
+                    <td><span class="level-pill">Advanced</span></td>
+                    <td><span class="level-pill">Expert</span></td>
+                    <td>14</td>
+                    <td><button class="evid-btn" onclick="openEvidence('mft')"><span class="msi">visibility</span>View</button></td>
+                  </tr>
+                  <tr style="background:var(--red-50);">
+                    <td class="sc-name">Enhancements</td>
+                    <td><span class="level-pill">Advanced</span></td>
+                    <td><span class="level-pill na">Not Found</span></td>
+                    <td>0</td>
+                    <td><span class="status-chip status-missing" style="padding:3px 9px; font-size:11px;"><span class="msi" style="font-size:13px;">cancel</span>0%</span></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div style="height:18px;"></div>
+              <div class="table-label" style="margin-bottom:6px;">Contributing Projects</div>
+              <div class="proj-mini-list">
+                <div class="proj-mini-row"><span class="proj-mini-name">SAP PI Interface Development - EDI</span><span>MCBC, USA · 2.54 yrs</span></div>
+                <div class="proj-mini-row"><span class="proj-mini-name">S/4HANA Integration Rollout - CPI Migration</span><span>GE, USA · 2.96 yrs</span></div>
+                <div class="proj-mini-row"><span class="proj-mini-name">SuccessFactors EC-ERP Replication Interface</span><span>SANRAL, South Africa · 2.21 yrs</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CATEGORY: TOOLS AND TECHNOLOGIES ============ -->
+        <section class="report-section" id="cat-tools">
+          <div class="section-card">
+            <div class="section-card-head">
+              <div class="section-title-wrap">
+                <span class="section-card-head-icon"><span class="msi">build</span></span>
+                <div>
+                  <h2>Tools and Technologies</h2>
+                  <div class="cat-score-line"><span class="msi">schedule</span>10 yrs experience</div>
+                </div>
+              </div>
+              <span class="status-chip status-defined" style="font-size:13px; padding:6px 13px;"><span class="msi">check_circle</span>Defined · 88%</span>
+            </div>
+            <div class="section-card-body">
+              <p style="font-size:13px; color:var(--text-2); margin-bottom:18px;">Toolchain around CPI/PI programmes — monitoring, testing, and non-SAP ticketing tools used across engagements.</p>
+              <table class="subcat-table">
+                <thead><tr><th>Sub-Category</th><th>JD Req</th><th>Resume</th><th>Yrs</th><th>Evidence</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="sc-name">SAP Cloud ALM</td>
+                    <td><span class="level-pill">Intermediate</span></td>
+                    <td><span class="level-pill">Advanced</span></td>
+                    <td>5</td>
+                    <td><button class="evid-btn" onclick="openEvidence('cloud-alm')"><span class="msi">visibility</span>View</button></td>
+                  </tr>
+                  <tr>
+                    <td class="sc-name">Solution Manager</td>
+                    <td><span class="level-pill">Intermediate</span></td>
+                    <td><span class="level-pill">Intermediate</span></td>
+                    <td>8</td>
+                    <td><button class="evid-btn" onclick="openEvidence('solman')"><span class="msi">visibility</span>View</button></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div style="height:18px;"></div>
+              <div class="table-label" style="margin-bottom:6px;">Contributing Projects</div>
+              <div class="proj-mini-list">
+                <div class="proj-mini-row"><span class="proj-mini-name">S/4HANA Integration Rollout - CPI Migration</span><span>GE, USA · 2.96 yrs</span></div>
+                <div class="proj-mini-row"><span class="proj-mini-name">SAP PI Interface Development - EDI</span><span>MCBC, USA · 2.54 yrs</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CATEGORY: PROJECT PHASES ============ -->
+        <section class="report-section" id="cat-phases">
+          <div class="section-card">
+            <div class="section-card-head">
+              <div class="section-title-wrap">
+                <span class="section-card-head-icon"><span class="msi">timeline</span></span>
+                <div>
+                  <h2>Project Phases</h2>
+                  <div class="cat-score-line"><span class="msi">schedule</span>14 yrs experience</div>
+                </div>
+              </div>
+              <span class="status-chip status-strong" style="font-size:13px; padding:6px 13px;"><span class="msi">check_circle</span>Strong · 84%</span>
+            </div>
+            <div class="section-card-body">
+              <p style="font-size:13px; color:var(--text-2); margin-bottom:18px;">Consistent involvement in end-to-end lifecycle phases across all 6 engagements, from design through hypercare.</p>
+              <table class="subcat-table">
+                <thead><tr><th>Sub-Category</th><th>JD Req</th><th>Resume</th><th>Yrs</th><th>Evidence</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="sc-name">E2E Implementation</td>
+                    <td><span class="level-pill">Advanced</span></td>
+                    <td><span class="level-pill">Expert</span></td>
+                    <td>14</td>
+                    <td><button class="evid-btn" onclick="openEvidence('e2e')"><span class="msi">visibility</span>View</button></td>
+                  </tr>
+                  <tr>
+                    <td class="sc-name">Cutover &amp; Hypercare</td>
+                    <td><span class="level-pill">Advanced</span></td>
+                    <td><span class="level-pill">Advanced</span></td>
+                    <td>9</td>
+                    <td><button class="evid-btn" onclick="openEvidence('cutover')"><span class="msi">visibility</span>View</button></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div style="height:18px;"></div>
+              <div class="table-label" style="margin-bottom:6px;">Contributing Projects</div>
+              <div class="proj-mini-list">
+                <div class="proj-mini-row"><span class="proj-mini-name">SAP PI Implementation - Manufacturing Rollout</span><span>Bajaj Auto, India · 3.79 yrs</span></div>
+                <div class="proj-mini-row"><span class="proj-mini-name">S/4HANA Integration Rollout - CPI Migration</span><span>GE, USA · 2.96 yrs</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CATEGORY: DEPLOYMENT EXPERIENCE ============ -->
+        <section class="report-section" id="cat-deployment">
+          <div class="section-card">
+            <div class="section-card-head">
+              <div class="section-title-wrap">
+                <span class="section-card-head-icon"><span class="msi">alt_route</span></span>
+                <div>
+                  <h2>Deployment Experience</h2>
+                  <div class="cat-score-line"><span class="msi">schedule</span>5 yrs experience</div>
+                </div>
+              </div>
+              <span class="status-chip status-partial" style="font-size:13px; padding:6px 13px;"><span class="msi">adjust</span>Partial · 55%</span>
+            </div>
+            <div class="section-card-body">
+              <p style="font-size:13px; color:var(--text-2); margin-bottom:18px;">Limited explicit evidence of onsite-offshore or hybrid engagement models — most projects read as onsite/full-time client engagements without a stated delivery-model split.</p>
+              <table class="subcat-table">
+                <thead><tr><th>Sub-Category</th><th>JD Req</th><th>Resume</th><th>Yrs</th><th>Evidence</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="sc-name">Onsite-Offshore Model</td>
+                    <td><span class="level-pill">Intermediate</span></td>
+                    <td><span class="level-pill">Basic</span></td>
+                    <td>5</td>
+                    <td><button class="evid-btn" onclick="openEvidence('onsite-offshore')"><span class="msi">visibility</span>View</button></td>
+                  </tr>
+                  <tr>
+                    <td class="sc-name">Global Template Rollout</td>
+                    <td><span class="level-pill na">N/A</span></td>
+                    <td><span class="level-pill">Intermediate</span></td>
+                    <td>3</td>
+                    <td><button class="evid-btn" onclick="openEvidence('global-template')"><span class="msi">visibility</span>View</button></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div style="height:18px;"></div>
+              <div class="table-label" style="margin-bottom:6px;">Contributing Projects</div>
+              <div class="proj-mini-list">
+                <div class="proj-mini-row"><span class="proj-mini-name">SAP PI Implementation - Manufacturing Rollout</span><span>Bajaj Auto, India · 3.79 yrs</span></div>
+                <div class="proj-mini-row"><span class="proj-mini-name">PI/PO to CPI Migration Program</span><span>EverGreen Packaging, USA · 0.71 yrs</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CATEGORY: SECURITY & COMPLIANCE ============ -->
+        <section class="report-section" id="cat-security">
+          <div class="section-card">
+            <div class="section-card-head">
+              <div class="section-title-wrap">
+                <span class="section-card-head-icon"><span class="msi">shield</span></span>
+                <div>
+                  <h2>Security &amp; Compliance</h2>
+                  <div class="cat-score-line"><span class="msi">schedule</span>0 yrs experience</div>
+                </div>
+              </div>
+              <span class="status-chip status-missing" style="font-size:13px; padding:6px 13px;"><span class="msi">cancel</span>Missing · 5%</span>
+            </div>
+            <div class="section-card-body">
+              <p style="font-size:13px; color:var(--text-2); margin-bottom:18px;">No evidence of role design, authorization, or governance work across any of the 6 projects. Consistent with an integration-focused technical career track rather than a security/GRC specialization.</p>
+              <table class="subcat-table">
+                <thead><tr><th>Sub-Category</th><th>JD Req</th><th>Resume</th><th>Yrs</th><th>Evidence</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="sc-name">Role Design (PFCG)</td>
+                    <td><span class="level-pill na">N/A</span></td>
+                    <td><span class="level-pill na">Not Found</span></td>
+                    <td>0</td>
+                    <td><button class="evid-btn" onclick="openEvidence('pfcg')"><span class="msi">visibility</span>View</button></td>
+                  </tr>
+                  <tr>
+                    <td class="sc-name">GRC Access Control / SoD</td>
+                    <td><span class="level-pill na">N/A</span></td>
+                    <td><span class="level-pill na">Not Found</span></td>
+                    <td>0</td>
+                    <td><button class="evid-btn" onclick="openEvidence('grc-sod')"><span class="msi">visibility</span>View</button></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div style="height:18px;"></div>
+              <div class="table-label" style="margin-bottom:6px;">Contributing Projects</div>
+              <div class="proj-mini-list">
+                <div class="proj-mini-row"><span class="proj-mini-name">— No contributing projects found —</span><span></span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CATEGORY: ANALYTICS & DATA ============ -->
+        <section class="report-section" id="cat-analytics">
+          <div class="section-card">
+            <div class="section-card-head">
+              <div class="section-title-wrap">
+                <span class="section-card-head-icon"><span class="msi">analytics</span></span>
+                <div>
+                  <h2>Analytics &amp; Data</h2>
+                  <div class="cat-score-line"><span class="msi">schedule</span>2 yrs experience</div>
+                </div>
+              </div>
+              <span class="status-chip status-partial" style="font-size:13px; padding:6px 13px;"><span class="msi">adjust</span>Partial · 30%</span>
+            </div>
+            <div class="section-card-body">
+              <p style="font-size:13px; color:var(--text-2); margin-bottom:18px;">Limited exposure — data monitoring and interface-level reporting only, evidenced as a byproduct of integration work rather than dedicated analytics/reporting ownership.</p>
+              <table class="subcat-table">
+                <thead><tr><th>Sub-Category</th><th>JD Req</th><th>Resume</th><th>Yrs</th><th>Evidence</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="sc-name">SAP Analytics Cloud (SAC)</td>
+                    <td><span class="level-pill na">N/A</span></td>
+                    <td><span class="level-pill na">Not Found</span></td>
+                    <td>0</td>
+                    <td><button class="evid-btn" onclick="openEvidence('sac')"><span class="msi">visibility</span>View</button></td>
+                  </tr>
+                  <tr>
+                    <td class="sc-name">Interface Monitoring &amp; Reporting</td>
+                    <td><span class="level-pill na">N/A</span></td>
+                    <td><span class="level-pill">Basic</span></td>
+                    <td>2</td>
+                    <td><button class="evid-btn" onclick="openEvidence('interface-reporting')"><span class="msi">visibility</span>View</button></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div style="height:18px;"></div>
+              <div class="table-label" style="margin-bottom:6px;">Contributing Projects</div>
+              <div class="proj-mini-list">
+                <div class="proj-mini-row"><span class="proj-mini-name">S/4HANA Integration Rollout - CPI Migration</span><span>GE, USA · 2.96 yrs</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CATEGORY: CERTIFICATIONS ============ -->
+        <section class="report-section" id="cat-certification">
+          <div class="section-card">
+            <div class="section-card-head">
+              <div class="section-title-wrap">
+                <span class="section-card-head-icon"><span class="msi">workspace_premium</span></span>
+                <div>
+                  <h2>Certifications</h2>
+                  <div class="cat-score-line"><span class="msi">info</span>Binary check — no named credential evidenced</div>
+                </div>
+              </div>
+              <span class="status-chip status-missing" style="font-size:13px; padding:6px 13px;"><span class="msi">cancel</span>Missing</span>
+            </div>
+            <div class="section-card-body">
+              <table class="subcat-table">
+                <thead><tr><th>Requirement</th><th>Match Quality</th><th>Evidence</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="sc-name">SAP Certified Application Associate — CPI</td>
+                    <td><span class="status-chip status-missing"><span class="msi">cancel</span>Missing</span></td>
+                    <td><button class="evid-btn" onclick="openEvidence('certifications')"><span class="msi">visibility</span>View</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CATEGORY: OTHERS ============ -->
+        <section class="report-section" id="cat-others">
+          <div class="section-card">
+            <div class="section-card-head">
+              <div class="section-title-wrap">
+                <span class="section-card-head-icon"><span class="msi">more_horiz</span></span>
+                <div>
+                  <h2>Others</h2>
+                  <div class="cat-score-line"><span class="msi">info</span>Catch-all: role-fit, language, location, clearance</div>
+                </div>
+              </div>
+              <span class="status-chip status-notmet" style="font-size:13px; padding:6px 13px;"><span class="msi">block</span>1 Not Met, 1 Met</span>
+            </div>
+            <div class="section-card-body">
+              <table class="subcat-table">
+                <thead><tr><th>Requirement</th><th>Match Quality</th><th>Evidence</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="sc-name">Not Development-Focused</td>
+                    <td><span class="status-chip status-notmet"><span class="msi">block</span>Not Met</span></td>
+                    <td><button class="evid-btn" onclick="openEvidence('role-fit')"><span class="msi">visibility</span>View</button></td>
+                  </tr>
+                  <tr>
+                    <td class="sc-name">Proficiency in English</td>
+                    <td><span class="status-chip status-met"><span class="msi">check_circle</span>Met</span></td>
+                    <td><button class="evid-btn" onclick="openEvidence('english')"><span class="msi">visibility</span>View</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- CATEGORY_SECTIONS_PLACEHOLDER -->
+      </div>
+    </div>
+
+    <!-- ================= PROJECT VIEW (populated later) ================= -->
+    <div id="projectViewWrap" style="display:none; width:100%;">
+      <div class="section-card">
+        <div class="section-card-head">
+          <div class="section-title-wrap">
+            <span class="section-card-head-icon"><span class="msi">work_outline</span></span>
+            <h2>Project-by-Project Breakdown</h2>
+          </div>
+          <span class="section-meta"><span class="msi">info</span>Click a row to view evidence excerpt</span>
+        </div>
+        <div class="section-card-body" style="padding:0;">
+          <table class="proj-table">
+            <thead>
+              <tr>
+                <th style="padding-left:24px;">Project Name</th>
+                <th>Client</th>
+                <th>Duration</th>
+                <th>Role</th>
+                <th>Categories Touched</th>
+                <th class="pj-expand-cell"></th>
+              </tr>
+            </thead>
+            <tbody id="projectTableBody">
+
+              <tr class="proj-row" onclick="toggleProjectRow(1)">
+                <td class="pj-name" style="padding-left:24px;">S/4HANA Integration Rollout – CPI Migration</td>
+                <td class="pj-client">GE, USA</td>
+                <td>2.96 yrs</td>
+                <td>Senior SAP CPI Integration Consultant</td>
+                <td><div class="cat-chip-row"><span class="cat-chip">Modules</span><span class="cat-chip">System Exp.</span><span class="cat-chip">Integration</span><span class="cat-chip">WRICEF</span><span class="cat-chip">Tools</span><span class="cat-chip">Project Phases</span><span class="cat-chip">Analytics</span></div></td>
+                <td class="pj-expand-cell"><span class="msi">expand_more</span></td>
+              </tr>
+              <tr class="pj-detail-row hidden" id="pj-detail-1"><td colspan="6">
+                <div class="pj-detail-inner">
+                  <div class="pj-detail-grid">
+                    <div><div class="pj-detail-label">Role</div><div class="pj-detail-value">Senior SAP CPI Integration Consultant</div></div>
+                    <div><div class="pj-detail-label">Categories Touched</div><div class="pj-detail-value">Modules Experience, System Experience, Integration Experience, WRICEF, Tools and Technologies, Project Phases, Analytics &amp; Data</div></div>
+                  </div>
+                  <p class="pj-excerpt">"Led CPI-based integration between SuccessFactors EC and SAP ERP HCM, using IDoc and SFTP protocols for nightly batch replication, monitored via SAP Cloud ALM."</p>
+                  <button class="pj-full-evid-btn" onclick="event.stopPropagation(); openEvidence('cloud-integration')"><span class="msi">open_in_full</span>View Full Evidence</button>
+                </div>
+              </td></tr>
+
+              <tr class="proj-row" onclick="toggleProjectRow(2)">
+                <td class="pj-name" style="padding-left:24px;">SuccessFactors EC–ERP Replication Interface</td>
+                <td class="pj-client">SANRAL, South Africa</td>
+                <td>2.21 yrs</td>
+                <td>Senior SAP CPI Consultant</td>
+                <td><div class="cat-chip-row"><span class="cat-chip">Modules</span><span class="cat-chip">Business Proc.</span><span class="cat-chip">Integration</span><span class="cat-chip">WRICEF</span></div></td>
+                <td class="pj-expand-cell"><span class="msi">expand_more</span></td>
+              </tr>
+              <tr class="pj-detail-row hidden" id="pj-detail-2"><td colspan="6">
+                <div class="pj-detail-inner">
+                  <div class="pj-detail-grid">
+                    <div><div class="pj-detail-label">Role</div><div class="pj-detail-value">Senior SAP CPI Consultant</div></div>
+                    <div><div class="pj-detail-label">Categories Touched</div><div class="pj-detail-value">Modules Experience, Business Processes, Integration Experience, WRICEF</div></div>
+                  </div>
+                  <p class="pj-excerpt">"Configured employee data replication between SuccessFactors Employee Central and SAP ERP, ensuring HR master data consistency across cloud and on-prem systems."</p>
+                  <button class="pj-full-evid-btn" onclick="event.stopPropagation(); openEvidence('sf-to-erp')"><span class="msi">open_in_full</span>View Full Evidence</button>
+                </div>
+              </td></tr>
+
+              <tr class="proj-row" onclick="toggleProjectRow(3)">
+                <td class="pj-name" style="padding-left:24px;">CPI Implementation – Order to Cash</td>
+                <td class="pj-client">BAKHRESA, Tanzania</td>
+                <td>2.13 yrs</td>
+                <td>Senior SAP CPI Consultant</td>
+                <td><div class="cat-chip-row"><span class="cat-chip">Business Proc.</span></div></td>
+                <td class="pj-expand-cell"><span class="msi">expand_more</span></td>
+              </tr>
+              <tr class="pj-detail-row hidden" id="pj-detail-3"><td colspan="6">
+                <div class="pj-detail-inner">
+                  <div class="pj-detail-grid">
+                    <div><div class="pj-detail-label">Role</div><div class="pj-detail-value">Senior SAP CPI Consultant</div></div>
+                    <div><div class="pj-detail-label">Categories Touched</div><div class="pj-detail-value">Business Processes</div></div>
+                  </div>
+                  <p class="pj-excerpt">"Designed CPI interfaces supporting the Order-to-Cash process, integrating sales order data between SAP ECC and third-party logistics systems."</p>
+                  <button class="pj-full-evid-btn" onclick="event.stopPropagation(); openEvidence('o2c')"><span class="msi">open_in_full</span>View Full Evidence</button>
+                </div>
+              </td></tr>
+
+              <tr class="proj-row" onclick="toggleProjectRow(4)">
+                <td class="pj-name" style="padding-left:24px;">PI/PO to CPI Migration Program</td>
+                <td class="pj-client">EverGreen Packaging, USA</td>
+                <td>0.71 yrs</td>
+                <td>Principal Consultant</td>
+                <td><div class="cat-chip-row"><span class="cat-chip">Deployment</span></div></td>
+                <td class="pj-expand-cell"><span class="msi">expand_more</span></td>
+              </tr>
+              <tr class="pj-detail-row hidden" id="pj-detail-4"><td colspan="6">
+                <div class="pj-detail-inner">
+                  <div class="pj-detail-grid">
+                    <div><div class="pj-detail-label">Role</div><div class="pj-detail-value">Principal Consultant</div></div>
+                    <div><div class="pj-detail-label">Categories Touched</div><div class="pj-detail-value">Deployment Experience</div></div>
+                  </div>
+                  <p class="pj-excerpt">"Directed the migration strategy from legacy PI/PO to CPI, defining the global template rollout approach for future regional deployments."</p>
+                  <button class="pj-full-evid-btn" onclick="event.stopPropagation(); openEvidence('global-template')"><span class="msi">open_in_full</span>View Full Evidence</button>
+                </div>
+              </td></tr>
+
+              <tr class="proj-row" onclick="toggleProjectRow(5)">
+                <td class="pj-name" style="padding-left:24px;">SAP PI Interface Development – EDI</td>
+                <td class="pj-client">MCBC, USA</td>
+                <td>2.54 yrs</td>
+                <td>SAP PI Development Consultant</td>
+                <td><div class="cat-chip-row"><span class="cat-chip">Integration</span><span class="cat-chip">WRICEF</span><span class="cat-chip">Tools</span></div></td>
+                <td class="pj-expand-cell"><span class="msi">expand_more</span></td>
+              </tr>
+              <tr class="pj-detail-row hidden" id="pj-detail-5"><td colspan="6">
+                <div class="pj-detail-inner">
+                  <div class="pj-detail-grid">
+                    <div><div class="pj-detail-label">Role</div><div class="pj-detail-value">SAP PI Development Consultant</div></div>
+                    <div><div class="pj-detail-label">Categories Touched</div><div class="pj-detail-value">Integration Experience, WRICEF, Tools and Technologies</div></div>
+                  </div>
+                  <p class="pj-excerpt">"Developed custom EDI interfaces using SAP PI, including mapping programs and monitored via Solution Manager for error resolution."</p>
+                  <button class="pj-full-evid-btn" onclick="event.stopPropagation(); openEvidence('interfaces')"><span class="msi">open_in_full</span>View Full Evidence</button>
+                </div>
+              </td></tr>
+
+              <tr class="proj-row" onclick="toggleProjectRow(6)">
+                <td class="pj-name" style="padding-left:24px;">SAP PI Implementation – Manufacturing Rollout</td>
+                <td class="pj-client">Bajaj Auto Limited, India</td>
+                <td>3.79 yrs</td>
+                <td>SAP PI Consultant</td>
+                <td><div class="cat-chip-row"><span class="cat-chip">System Exp.</span><span class="cat-chip">Project Phases</span><span class="cat-chip">Deployment</span></div></td>
+                <td class="pj-expand-cell"><span class="msi">expand_more</span></td>
+              </tr>
+              <tr class="pj-detail-row hidden" id="pj-detail-6"><td colspan="6">
+                <div class="pj-detail-inner">
+                  <div class="pj-detail-grid">
+                    <div><div class="pj-detail-label">Role</div><div class="pj-detail-value">SAP PI Consultant</div></div>
+                    <div><div class="pj-detail-label">Categories Touched</div><div class="pj-detail-value">System Experience, Project Phases, Deployment Experience</div></div>
+                  </div>
+                  <p class="pj-excerpt">"Implemented SAP PI interfaces for a multi-plant manufacturing rollout across ECC landscapes, working in an onsite-offshore delivery model."</p>
+                  <button class="pj-full-evid-btn" onclick="event.stopPropagation(); openEvidence('onsite-offshore')"><span class="msi">open_in_full</span>View Full Evidence</button>
+                </div>
+              </td></tr>
+
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============ EVIDENCE MODAL (populated later) ============ -->
+<div class="modal-overlay" id="evidenceModalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-eyebrow">Evidence</div>
+        <h3 id="modalTitle">Requirement Name</h3>
+      </div>
+      <button class="modal-close" onclick="closeEvidence()"><span class="msi">close</span></button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-proj-tabs" id="modalProjTabs"><!-- tabs injected by JS --></div>
+      <div id="modalProjContent"><!-- content injected by JS --></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeEvidence()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TOAST ============ -->
+<div class="toast" id="toast">
+  <span class="msi">check_circle</span>
+  <span id="toastText">Done</span>
+</div>
+
+<script>
+/* ===================================================================
+   EVIDENCE DATA
+   Each requirement key maps to one or more project-sourced evidence
+   entries. This is what backs the "View Evidence" traceability links
+   across Overview, Category Detail, and Project View.
+=================================================================== */
+const evidenceData = {
+  'cpi-onprem': { title: 'SAP CPI (On Premise)', items: [
+    { project:'S/4HANA Integration Rollout – CPI Migration', client:'GE, USA', duration:'2.96 yrs', role:'Senior SAP CPI Integration Consultant',
+      excerpt:'"Led CPI-based integration between SuccessFactors EC and SAP ERP HCM, using IDoc and SFTP protocols for nightly batch replication."',
+      trace:'SAP CPI (On Premise) → Strong (JD) → Strong (evidenced)' }
+  ]},
+  'integration-key': { title: 'Key Integration Experience', items: [
+    { project:'SAP PI Implementation – Manufacturing Rollout', client:'Bajaj Auto Limited, India', duration:'3.79 yrs', role:'SAP PI Consultant',
+      excerpt:'"Implemented SAP PI interfaces for a multi-plant manufacturing rollout across ECC landscapes, handling IDoc, RFC and REST-based integrations."',
+      trace:'Key Integration Experience → High criticality (JD) → Excellent (evidenced)' }
+  ]},
+  'badi': { title: 'SAP BADI Implementation', items: [
+    { project:'— No matching evidence found —', client:'', duration:'', role:'',
+      excerpt:'No resume content across any of the 6 projects references BADI implementation, enhancement spots, or custom exit development.',
+      trace:'SAP BADI Implementation → Required (JD) → Missing (no evidence)' }
+  ]},
+  'abap-hr': { title: 'SAP ABAP Debugging & HR Transactions', items: [
+    { project:'SuccessFactors EC–ERP Replication Interface', client:'SANRAL, South Africa', duration:'2.21 yrs', role:'Senior SAP CPI Consultant',
+      excerpt:'"Troubleshot data replication failures between EC and ERP HCM by tracing IDoc status logs" — general debugging referenced, but no explicit ABAP-level HR infotype debugging described.',
+      trace:'ABAP HR Debugging → Required (JD) → Partial (indirect evidence only)' }
+  ]},
+  'role-fit': { title: 'Not Development-Focused (Role Fit)', items: [
+    { project:'Across all 6 projects', client:'', duration:'14.17 yrs total', role:'Senior Technical Developer / Lead (consistent pattern)',
+      excerpt:'"Led CPI-based integration...", "Directed the migration strategy...", "Developed custom EDI interfaces..." — resume language consistently frames Nagaraju as the technical architect/builder, not a support-mode bridge between business and IT.',
+      trace:'Not Development-Focused → Required (JD) → Not Met (role-archetype mismatch, not a skill gap)' }
+  ]},
+  'english': { title: 'Proficiency in English', items: [
+    { project:'Across all 6 projects', client:'', duration:'', role:'',
+      excerpt:'All 6 project engagements were delivered for English-speaking clients (USA, South Africa, India) with resume authored fluently in English.',
+      trace:'English Proficiency → Required (JD) → Met' }
+  ]},
+  'sf-ec': { title: 'SuccessFactors Employee Central', items: [
+    { project:'SuccessFactors EC–ERP Replication Interface', client:'SANRAL, South Africa', duration:'2.21 yrs', role:'Senior SAP CPI Consultant',
+      excerpt:'"Configured employee data replication between SuccessFactors Employee Central and SAP ERP, ensuring HR master data consistency across cloud and on-prem systems."',
+      trace:'SuccessFactors EC → Advanced (JD) → Advanced (evidenced)' }
+  ]},
+  'hcm-core': { title: 'SAP HCM Core', items: [
+    { project:'S/4HANA Integration Rollout – CPI Migration', client:'GE, USA', duration:'2.96 yrs', role:'Senior SAP CPI Integration Consultant',
+      excerpt:'"Integrated SAP ERP HCM data objects into downstream CPI flows, working alongside HCM functional teams to validate infotype mappings."',
+      trace:'SAP HCM Core → Intermediate (JD) → Intermediate (evidenced)' }
+  ]},
+  'h2r': { title: 'Hire-to-Retire (Employee Data Flow)', items: [
+    { project:'SuccessFactors EC–ERP Replication Interface', client:'SANRAL, South Africa', duration:'2.21 yrs', role:'Senior SAP CPI Consultant',
+      excerpt:'"Supported the employee lifecycle data flow from SuccessFactors EC through to SAP ERP payroll-adjacent systems."',
+      trace:'Hire-to-Retire → Advanced (JD) → Advanced (evidenced)' }
+  ]},
+  'o2c': { title: 'Order-to-Cash', items: [
+    { project:'CPI Implementation – Order to Cash', client:'BAKHRESA, Tanzania', duration:'2.13 yrs', role:'Senior SAP CPI Consultant',
+      excerpt:'"Designed CPI interfaces supporting the Order-to-Cash process, integrating sales order data between SAP ECC and third-party logistics systems."',
+      trace:'Order-to-Cash → Not specified (JD) → Intermediate (evidenced)' }
+  ]},
+  's4-cloud': { title: 'S/4HANA (Public / Private Cloud)', items: [
+    { project:'S/4HANA Integration Rollout – CPI Migration', client:'GE, USA', duration:'2.96 yrs', role:'Senior SAP CPI Integration Consultant',
+      excerpt:'"Migrated integration flows as part of an S/4HANA Public Cloud rollout, adapting existing PI interfaces to CPI-native patterns."',
+      trace:'S/4HANA Cloud → Advanced (JD) → Advanced (evidenced)' }
+  ]},
+  'ecc': { title: 'ECC', items: [
+    { project:'SAP PI Implementation – Manufacturing Rollout', client:'Bajaj Auto Limited, India', duration:'3.79 yrs', role:'SAP PI Consultant',
+      excerpt:'"Delivered SAP PI interface development across an ECC 6.0 manufacturing landscape spanning multiple plants."',
+      trace:'ECC → Advanced (JD) → Expert (evidenced)' }
+  ]},
+  'cloud-integration': { title: 'Cloud Integration', items: [
+    { project:'S/4HANA Integration Rollout – CPI Migration', client:'GE, USA', duration:'2.96 yrs', role:'Senior SAP CPI Integration Consultant',
+      excerpt:'"Led CPI-based integration between SuccessFactors EC and SAP ERP HCM, using IDoc and SFTP protocols for nightly batch replication, monitored via SAP Cloud ALM."',
+      trace:'Cloud Integration → Expert (JD) → Expert (evidenced)' },
+    { project:'SuccessFactors EC–ERP Replication Interface', client:'SANRAL, South Africa', duration:'2.21 yrs', role:'Senior SAP CPI Consultant',
+      excerpt:'"Built and maintained cloud-native CPI iFlows for real-time and batch data exchange."',
+      trace:'Cloud Integration → Expert (JD) → Expert (evidenced)' }
+  ]},
+  'sf-to-erp': { title: 'SuccessFactors → SAP ERP', items: [
+    { project:'SuccessFactors EC–ERP Replication Interface', client:'SANRAL, South Africa', duration:'2.21 yrs', role:'Senior SAP CPI Consultant',
+      excerpt:'"Configured employee data replication between SuccessFactors Employee Central and SAP ERP, ensuring HR master data consistency across cloud and on-prem systems."',
+      trace:'SuccessFactors → SAP ERP → Expert (JD) → Expert (evidenced)' }
+  ]},
+  'sftp-csv': { title: 'SFTP / CSV Integrations', items: [
+    { project:'SAP PI Interface Development – EDI', client:'MCBC, USA', duration:'2.54 yrs', role:'SAP PI Development Consultant',
+      excerpt:'"Developed custom EDI interfaces using SAP PI, transferring CSV and flat-file payloads via SFTP to trading partners."',
+      trace:'SFTP / CSV → Advanced (JD) → Expert (evidenced)' }
+  ]},
+  'interfaces': { title: 'Interfaces (WRICEF)', items: [
+    { project:'SAP PI Interface Development – EDI', client:'MCBC, USA', duration:'2.54 yrs', role:'SAP PI Development Consultant',
+      excerpt:'"Developed custom EDI interfaces using SAP PI, including mapping programs and monitored via Solution Manager for error resolution."',
+      trace:'Interfaces → Expert (JD) → Expert (evidenced)' }
+  ]},
+  'idoc': { title: 'IDoc Integration', items: [
+    { project:'SuccessFactors EC–ERP Replication Interface', client:'SANRAL, South Africa', duration:'2.21 yrs', role:'Senior SAP CPI Consultant',
+      excerpt:'"Used IDoc-based interfaces for employee master data synchronization between SuccessFactors and SAP ERP."',
+      trace:'IDoc Integration → Expert (JD) → Expert (evidenced)' }
+  ]},
+  'mft': { title: 'SFTP / Managed File Transfer', items: [
+    { project:'S/4HANA Integration Rollout – CPI Migration', client:'GE, USA', duration:'2.96 yrs', role:'Senior SAP CPI Integration Consultant',
+      excerpt:'"Set up SFTP-based managed file transfer channels for nightly batch replication jobs."',
+      trace:'SFTP / MFT → Advanced (JD) → Expert (evidenced)' }
+  ]},
+  'cloud-alm': { title: 'SAP Cloud ALM', items: [
+    { project:'S/4HANA Integration Rollout – CPI Migration', client:'GE, USA', duration:'2.96 yrs', role:'Senior SAP CPI Integration Consultant',
+      excerpt:'"Monitored integration flows and resolved incidents using SAP Cloud ALM dashboards."',
+      trace:'SAP Cloud ALM → Intermediate (JD) → Advanced (evidenced)' }
+  ]},
+  'solman': { title: 'Solution Manager', items: [
+    { project:'SAP PI Interface Development – EDI', client:'MCBC, USA', duration:'2.54 yrs', role:'SAP PI Development Consultant',
+      excerpt:'"Used Solution Manager for interface monitoring and error resolution across EDI channels."',
+      trace:'Solution Manager → Intermediate (JD) → Intermediate (evidenced)' }
+  ]},
+  'e2e': { title: 'E2E Implementation', items: [
+    { project:'SAP PI Implementation – Manufacturing Rollout', client:'Bajaj Auto Limited, India', duration:'3.79 yrs', role:'SAP PI Consultant',
+      excerpt:'"Delivered end-to-end SAP PI implementation across a multi-plant manufacturing rollout, from blueprint through go-live."',
+      trace:'E2E Implementation → Advanced (JD) → Expert (evidenced)' }
+  ]},
+  'cutover': { title: 'Cutover & Hypercare', items: [
+    { project:'S/4HANA Integration Rollout – CPI Migration', client:'GE, USA', duration:'2.96 yrs', role:'Senior SAP CPI Integration Consultant',
+      excerpt:'"Supported cutover weekend activities and provided hypercare coverage for the first 4 weeks post go-live."',
+      trace:'Cutover & Hypercare → Advanced (JD) → Advanced (evidenced)' }
+  ]},
+  'onsite-offshore': { title: 'Onsite-Offshore Model', items: [
+    { project:'SAP PI Implementation – Manufacturing Rollout', client:'Bajaj Auto Limited, India', duration:'3.79 yrs', role:'SAP PI Consultant',
+      excerpt:'"Implemented SAP PI interfaces for a multi-plant manufacturing rollout across ECC landscapes, working in an onsite-offshore delivery model."',
+      trace:'Onsite-Offshore Model → Intermediate (JD) → Basic (evidenced, limited explicit detail)' }
+  ]},
+  'global-template': { title: 'Global Template Rollout', items: [
+    { project:'PI/PO to CPI Migration Program', client:'EverGreen Packaging, USA', duration:'0.71 yrs', role:'Principal Consultant',
+      excerpt:'"Directed the migration strategy from legacy PI/PO to CPI, defining the global template rollout approach for future regional deployments."',
+      trace:'Global Template Rollout → Not specified (JD) → Intermediate (evidenced)' }
+  ]},
+  'certifications': { title: 'SAP Certifications', items: [
+    { project:'— No matching evidence found —', client:'', duration:'', role:'',
+      excerpt:'No named SAP certification (e.g. SAP Certified Application Associate) appears anywhere across the resume or project descriptions.',
+      trace:'SAP Certifications → Preferred (JD) → Missing (no evidence)' }
+  ]},
+  'btp-exposure': { title: 'SAP BTP Exposure', items: [
+    { project:'S/4HANA Integration Rollout – CPI Migration', client:'GE, USA', duration:'2.96 yrs', role:'Senior SAP CPI Integration Consultant',
+      excerpt:'"Deployed and monitored CPI iFlows on SAP Business Technology Platform, working within the Integration Suite tenant." — BTP referenced only in the context of CPI hosting, not broader BTP services (e.g. extension development, BAS).',
+      trace:'SAP BTP Exposure → Nice to have (JD) → Partial (CPI-scoped exposure only)' }
+  ]},
+  'stakeholder-comm': { title: 'Client-Facing Communication', items: [
+    { project:'PI/PO to CPI Migration Program', client:'EverGreen Packaging, USA', duration:'0.71 yrs', role:'Principal Consultant',
+      excerpt:'"Directed the migration strategy from legacy PI/PO to CPI, presenting the rollout roadmap directly to client stakeholders and IT leadership."',
+      trace:'Client-Facing Communication → Nice to have (JD) → Met (evidenced)' }
+  ]},
+  'pfcg': { title: 'Role Design (PFCG)', items: [
+    { project:'— No matching evidence found —', client:'', duration:'', role:'',
+      excerpt:'No resume content across any of the 6 projects references authorization role design, PFCG, or user role provisioning. Career pattern is integration/development-focused, not security-administration-focused.',
+      trace:'Role Design (PFCG) → Not specified (JD) → Missing (no evidence)' }
+  ]},
+  'grc-sod': { title: 'GRC Access Control / Segregation of Duties', items: [
+    { project:'— No matching evidence found —', client:'', duration:'', role:'',
+      excerpt:'No resume content references GRC Access Control, segregation-of-duties analysis, or compliance/audit-support work.',
+      trace:'GRC Access Control / SoD → Not specified (JD) → Missing (no evidence)' }
+  ]},
+  'sac': { title: 'SAP Analytics Cloud (SAC)', items: [
+    { project:'— No matching evidence found —', client:'', duration:'', role:'',
+      excerpt:'No resume content references SAP Analytics Cloud, Datasphere, or BW/4HANA reporting work.',
+      trace:'SAP Analytics Cloud → Not specified (JD) → Missing (no evidence)' }
+  ]},
+  'interface-reporting': { title: 'Interface Monitoring & Reporting', items: [
+    { project:'S/4HANA Integration Rollout – CPI Migration', client:'GE, USA', duration:'2.96 yrs', role:'Senior SAP CPI Integration Consultant',
+      excerpt:'"Monitored integration flows and resolved incidents using SAP Cloud ALM dashboards" — operational monitoring evidenced, but no dedicated analytics/reporting deliverable described.',
+      trace:'Interface Monitoring & Reporting → Not specified (JD) → Basic (indirect evidence only)' }
+  ]}
+};
+
+let currentEvidenceKey = null;
+let currentEvidenceTab = 0;
+
+function openEvidence(key){
+  const data = evidenceData[key];
+  if(!data) return;
+  currentEvidenceKey = key;
+  currentEvidenceTab = 0;
+  document.getElementById('modalTitle').textContent = data.title;
+
+  const tabsEl = document.getElementById('modalProjTabs');
+  if(data.items.length > 1){
+    tabsEl.style.display = 'flex';
+    tabsEl.innerHTML = data.items.map((it,i)=>
+      `<button class="modal-proj-tab ${i===0?'active':''}" onclick="switchEvidenceTab(${i})">${it.project.split('–')[0].trim().slice(0,22)}${it.project.length>22?'…':''}</button>`
+    ).join('');
+  } else {
+    tabsEl.style.display = 'none';
+    tabsEl.innerHTML = '';
+  }
+
+  renderEvidenceContent();
+  document.getElementById('evidenceModalOverlay').classList.add('open');
+}
+
+function switchEvidenceTab(i){
+  currentEvidenceTab = i;
+  document.querySelectorAll('.modal-proj-tab').forEach((t,idx)=>t.classList.toggle('active', idx===i));
+  renderEvidenceContent();
+}
+
+function renderEvidenceContent(){
+  const data = evidenceData[currentEvidenceKey];
+  const item = data.items[currentEvidenceTab];
+  const metaLine = item.client
+    ? `<div class="modal-meta-line"><strong>${item.project}</strong> · ${item.client} · ${item.duration} · ${item.role}</div>`
+    : `<div class="modal-meta-line"><strong>${item.project}</strong></div>`;
+
+  document.getElementById('modalProjContent').innerHTML = `
+    ${metaLine}
+    <div class="modal-section-label">Resume Excerpt (Traced)</div>
+    <div class="modal-excerpt">${item.excerpt}</div>
+    <div class="modal-section-label">Matched Requirement</div>
+    <div class="match-trace"><span class="msi">route</span>${item.trace}</div>
+  `;
+}
+
+function closeEvidence(){
+  document.getElementById('evidenceModalOverlay').classList.remove('open');
+}
+document.getElementById('evidenceModalOverlay').addEventListener('click', (e)=>{
+  if(e.target.id === 'evidenceModalOverlay') closeEvidence();
+});
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape') closeEvidence();
+});
+
+/* ===================================================================
+   ACCORDION (generic — used by Must-Have Requirements)
+=================================================================== */
+function toggleAccordion(id){
+  document.getElementById(id).classList.toggle('open');
+}
+
+/* ===================================================================
+   MUST-HAVE / ALL TOGGLE (Requirements table)
+=================================================================== */
+function filterReqTable(tier){
+  document.querySelectorAll('#reqToggle button').forEach(b=>{
+    b.classList.toggle('active', b.getAttribute('data-tier') === tier);
+  });
+  const rows = document.querySelectorAll('.req-table tbody tr');
+  rows.forEach(row=>{
+    const rowTier = row.getAttribute('data-tier');
+    const show = (tier === 'all') || (rowTier === 'must-have');
+    row.style.display = show ? '' : 'none';
+  });
+  document.getElementById('reqHeaderLabel').textContent = tier === 'all'
+    ? 'All Requirements'
+    : 'Must-Have Requirements';
+  document.getElementById('reqFootnote').textContent = tier === 'all'
+    ? 'Showing all requirements — Must-Have and Nice-to-Have combined.'
+    : 'Showing MUST HAVE requirements only · switch to "All" to see NICE TO HAVE items too.';
+}
+
+/* ===================================================================
+   SIDEBAR NAV + SCROLL SPY
+=================================================================== */
+function jumpTo(id, type){
+  const target = document.getElementById(id);
+  if(!target) return;
+  const cls = type === 'neg' ? 'section-highlight-neg' : 'section-highlight-pos';
+  target.scrollIntoView({behavior:'smooth', block:'start'});
+  const card = target.querySelector('.section-card');
+  if(card){
+    card.classList.remove('section-highlight-pos', 'section-highlight-neg');
+    void card.offsetWidth; // restart animation if clicked again
+    card.classList.add(cls);
+    setTimeout(()=>card.classList.remove(cls), 2400);
+  }
+}
+
+/* ===================================================================
+   SCROLL + HIGHLIGHT A SPECIFIC MUST-HAVE TABLE ROW
+   (used by Strengths/Gaps "View" links that point at a row rather
+   than a whole category section)
+=================================================================== */
+function scrollToRow(rowId, type){
+  const row = document.getElementById(rowId);
+  if(!row) return;
+  const cls = type === 'neg' ? 'row-highlight-neg' : 'row-highlight-pos';
+
+  const accordion = row.closest('.accordion');
+  const wasClosed = accordion && !accordion.classList.contains('open');
+  if(wasClosed) accordion.classList.add('open');
+
+  const isHiddenTier = window.getComputedStyle(row).display === 'none';
+  if(isHiddenTier) filterReqTable('all');
+
+  setTimeout(()=>{
+    row.scrollIntoView({behavior:'smooth', block:'center'});
+    row.classList.remove('row-highlight-pos', 'row-highlight-neg');
+    void row.offsetWidth;
+    row.classList.add(cls);
+    setTimeout(()=>row.classList.remove(cls), 2400);
+  }, (wasClosed || isHiddenTier) ? 260 : 40);
+}
+
+const sidebarItems = document.querySelectorAll('.sidebar-item');
+sidebarItems.forEach(item=>{
+  item.addEventListener('click', ()=>{
+    const target = document.getElementById(item.getAttribute('data-target'));
+    if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+});
+
+const sections = document.querySelectorAll('.report-section');
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      sidebarItems.forEach(i=>i.classList.remove('active'));
+      const match = document.querySelector(`.sidebar-item[data-target="${entry.target.id}"]`);
+      if(match) match.classList.add('active');
+    }
+  });
+}, {rootMargin:'-180px 0px -60% 0px', threshold:0});
+sections.forEach(s=>observer.observe(s));
+
+/* ===================================================================
+   PROJECT ROW EXPAND
+=================================================================== */
+function toggleProjectRow(n){
+  const row = document.getElementById('pj-detail-' + n);
+  const trigger = row.previousElementSibling;
+  const isHidden = row.classList.contains('hidden');
+  row.classList.toggle('hidden');
+  trigger.classList.toggle('expanded', isHidden);
+}
+
+/* ===================================================================
+   VIEW TOGGLE (Category View / Project View)
+=================================================================== */
+document.getElementById('viewToggle').addEventListener('click', (e)=>{
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  const view = btn.getAttribute('data-view');
+  document.querySelectorAll('#viewToggle button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('categoryViewWrap').style.display = view === 'category' ? 'flex' : 'none';
+  document.getElementById('projectViewWrap').style.display = view === 'project' ? 'block' : 'none';
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+/* ===================================================================
+   BACK LINK (prototype placeholder)
+=================================================================== */
+document.querySelector('.back-link').addEventListener('click', ()=>{
+  console.log('Back navigation — wire to parent app route');
+});
+
+/* ===================================================================
+   SHARE / DOWNLOAD DROPDOWNS
+=================================================================== */
+function setupDropdown(btnId, menuId){
+  const btn = document.getElementById(btnId);
+  const menu = document.getElementById(menuId);
+  btn.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    document.querySelectorAll('.dropdown-menu').forEach(m=>{ if(m!==menu) m.classList.remove('open'); });
+    menu.classList.toggle('open');
+  });
+}
+setupDropdown('shareBtn','shareMenu');
+setupDropdown('downloadBtn','downloadMenu');
+document.addEventListener('click', ()=>{
+  document.querySelectorAll('.dropdown-menu').forEach(m=>m.classList.remove('open'));
+});
+
+/* ===================================================================
+   TOAST
+=================================================================== */
+let toastTimer;
+function showToast(msg, icon){
+  const toast = document.getElementById('toast');
+  document.getElementById('toastText').textContent = msg;
+  toast.querySelector('.msi').textContent = icon || 'check_circle';
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ toast.classList.remove('show'); }, 2600);
+}
+</script>
+
+</body>
+</html>
